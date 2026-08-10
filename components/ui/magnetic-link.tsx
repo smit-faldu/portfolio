@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { POINTER_FINE, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 /**
@@ -35,35 +35,32 @@ export function MagneticLink({
 
       const mm = gsap.matchMedia();
 
-      mm.add(
-        "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const move = contextSafe((event: PointerEvent) => {
-            const rect = el.getBoundingClientRect();
-            gsap.to(el, {
-              x: (event.clientX - (rect.left + rect.width / 2)) * strength,
-              y: (event.clientY - (rect.top + rect.height / 2)) * strength * 1.6,
-              duration: 0.7,
-              ease: "power3.out",
-            });
+      mm.add(POINTER_FINE, () => {
+        const move = contextSafe((event: PointerEvent) => {
+          const rect = el.getBoundingClientRect();
+          gsap.to(el, {
+            x: (event.clientX - (rect.left + rect.width / 2)) * strength,
+            y: (event.clientY - (rect.top + rect.height / 2)) * strength * 1.6,
+            duration: 0.7,
+            ease: "power3.out",
           });
+        });
 
-          const reset = contextSafe(() => {
-            gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" });
-          });
+        const reset = contextSafe(() => {
+          gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" });
+        });
 
-          el.addEventListener("pointermove", move);
-          el.addEventListener("pointerleave", reset);
-          el.addEventListener("blur", reset);
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerleave", reset);
+        el.addEventListener("blur", reset);
 
-          return () => {
-            el.removeEventListener("pointermove", move);
-            el.removeEventListener("pointerleave", reset);
-            el.removeEventListener("blur", reset);
-            gsap.set(el, { x: 0, y: 0 });
-          };
-        },
-      );
+        return () => {
+          el.removeEventListener("pointermove", move);
+          el.removeEventListener("pointerleave", reset);
+          el.removeEventListener("blur", reset);
+          gsap.set(el, { x: 0, y: 0 });
+        };
+      });
 
       return () => mm.revert();
     },

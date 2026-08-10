@@ -86,7 +86,7 @@ export function Contact() {
                           "data-cursor-label": "Open",
                         }
                       : { "data-cursor-label": "Call" })}
-                    className="link-draw t-mono text-fg-1"
+                    className="link-draw hit t-mono text-fg-1"
                   >
                     {channel.value}
                     {channel.href.startsWith("http") ? (

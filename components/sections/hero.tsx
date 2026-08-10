@@ -120,13 +120,16 @@ export function Hero() {
             aria-label="Primary"
             className="col-span-full flex flex-wrap items-end gap-x-8 gap-y-4 md:col-span-2 md:col-start-11 md:flex-col md:items-start md:gap-4"
           >
-            <a href={`#${work.id}`} className="link-draw t-meta text-fg-1">
+            <a href={`#${work.id}`} className="link-draw hit t-meta text-fg-1">
               {work.label}
               <span aria-hidden className="pl-2 text-signal">
                 ({String(projects.length).padStart(2, "0")})
               </span>
             </a>
-            <a href={`#${contactNav.id}`} className="link-draw t-meta text-fg-1">
+            <a
+              href={`#${contactNav.id}`}
+              className="link-draw hit t-meta text-fg-1"
+            >
               {contactNav.label}
             </a>
             <a
@@ -134,7 +137,7 @@ export function Hero() {
               target="_blank"
               rel="noreferrer noopener"
               data-cursor-label="Open"
-              className="link-draw t-meta text-fg-1"
+              className="link-draw hit t-meta text-fg-1"
             >
               GitHub
               <span aria-hidden className="pl-1.5 text-fg-4">

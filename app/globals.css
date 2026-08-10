@@ -88,6 +88,45 @@
   --ring: var(--signal);
 }
 
+/*
+ * ── Material weight ─────────────────────────────────────────────────
+ * One number for the whole floating-chrome material — see `.masthead`.
+ *
+ * Registered, because an unregistered custom property has no type and is
+ * therefore not interpolable: it would step from 0 to 1 in a single frame and
+ * take the tint and the blur with it. Inherited, because the parts of the bar
+ * that are not the bar itself — its hairline, its scroll edge — have to read
+ * the same value while it is mid-transition.
+ */
+@property --chrome {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
+ * ── prefers-contrast: more ──────────────────────────────────────────
+ * The two quietest parts of this document are also the two that carry its
+ * structure and its labels: the drafting hairlines, and the bottom of the text
+ * ramp. At 6% and at #4a5155 they are a deliberate whisper, and for a reader
+ * who has asked for contrast they are simply not there.
+ *
+ * Raising them is a token change — every rule that draws a rule or sets a
+ * metadata label already goes through these, so nothing else has to know.
+ * Unlayered, and after the block above, because that is what it has to beat.
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --rule: rgb(233 236 238 / 0.17);
+    --edge: rgb(233 236 238 / 0.3);
+    --edge-2: rgb(233 236 238 / 0.45);
+
+    --fg-2: #c4cacd;
+    --fg-3: #a3aaae;
+    --fg-4: #7e868b;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -142,8 +181,6 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-
-  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ═══════════════════════════════════════════════════════════════════ base */
@@ -217,14 +254,37 @@
     background: var(--fg-4);
   }
 
+  /*
+   * Reduced motion is not "no feedback" — it is feedback without travel.
+   *
+   * The usual form of this reset flattens every transition duration on the
+   * page, and in doing so throws away the cross-fades that carry meaning along
+   * with the movement that does not: a link that hard-cuts to amber, a masthead
+   * whose material appears between two frames, a disclosure that blinks open.
+   * Those are the ones to keep. Nothing about them moves.
+   *
+   * So this allows a property list rather than suppressing the duration.
+   * Anything positional — transform, translate, scale, rotate — is absent from
+   * the list and therefore stops transitioning at all, which is the request
+   * actually being made. `--chrome` is here because the floating chrome's whole
+   * material rides on it, and its arrival is a fade, not a movement.
+   *
+   * The durations themselves are deliberately left alone. Flattening them with
+   * `!important` would outrank the `0ms` that makes press feedback land on the
+   * same frame as the press — so asking for less motion would buy a *slower*
+   * interface, and a colour arriving over 300ms was never the complaint.
+   *
+   * `scroll-behavior` needs no override — it is never set to smooth.
+   */
   @media (prefers-reduced-motion: reduce) {
-    /* `scroll-behavior` needs no override here — it is never set to smooth. */
     *,
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      transition-property: opacity, color, background-color, border-color,
+        outline-color, box-shadow, fill, stroke, backdrop-filter,
+        --chrome !important;
     }
   }
 }
@@ -238,6 +298,131 @@
     max-width: var(--shell);
     margin-inline: auto;
     padding-inline: var(--gutter);
+  }
+
+  /* ── Floating chrome as a material ──────────────────────────────── */
+  /*
+   * The masthead is not a bar with a blur on it; it is a surface that condenses
+   * over the page once there is a page underneath it. Both halves of that —
+   * the tint and the blur — are driven from `--chrome` so they arrive on the
+   * same curve.
+   *
+   * Transitioning them separately is the tell. `backdrop-filter` is not a
+   * colour, so it is not carried by `transition-colors`, and the bar ends up
+   * snapping its blur on while easing its background over half a second: a
+   * translucent rectangle appearing, rather than a material forming.
+   */
+  .masthead {
+    background: color-mix(
+      in srgb,
+      var(--ink-900) calc(var(--chrome) * 84%),
+      transparent
+    );
+    backdrop-filter: blur(calc(var(--chrome) * 20px))
+      saturate(calc(100% + var(--chrome) * 60%));
+    transition: --chrome 0.5s var(--ease-out);
+  }
+
+  .masthead[data-lifted] {
+    --chrome: 1;
+  }
+
+  /*
+   * A scroll edge, not a divider.
+   *
+   * The hairline and the short gradient beneath it are separation between two
+   * layers, so they only exist while there are two layers: at the top of the
+   * document nothing passes under the bar and the rule would be decorating a
+   * seam that isn't there. Both read `--chrome`, so they arrive with the
+   * material instead of being painted over the page at rest.
+   */
+  .masthead-rule {
+    opacity: var(--chrome);
+  }
+
+  .masthead-edge {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 1.5rem;
+    background: linear-gradient(to bottom, var(--ink-900), transparent);
+    opacity: calc(var(--chrome) * 0.5);
+    pointer-events: none;
+  }
+
+  /* ── Section sheet ──────────────────────────────────────────────── */
+  /*
+   * The clip is what lets the panel hide at exactly `yPercent: -100`.
+   *
+   * Without it the panel's resting-hidden position has to overshoot by the
+   * height of the masthead to get out of sight, and that height then has to be
+   * subtracted back out of the drag mapping to keep tracking 1:1 — two
+   * measurements to keep in step for no gain. Clipping to the region below the
+   * bar instead means travel *is* the panel's height, and the panel is fully
+   * hidden the moment it has moved its own height. It also stops the sheet
+   * sliding underneath a masthead that is still transparent at the top of the
+   * document, where it would otherwise be plainly visible through it.
+   */
+  /*
+   * Unreachable until the sheet is on screen — `SectionSheet` turns this on and
+   * off inline, from the animation rather than from the state, so a closing
+   * sheet stays grabbable for as long as it is still visible.
+   */
+  .sheet-clip {
+    position: fixed;
+    inset: var(--nav-h) 0 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .sheet-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(3 4 5 / 0.55);
+    opacity: 0;
+  }
+
+  .sheet-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    /*
+     * Heavier material than the masthead: this one separates two structural
+     * regions rather than floating over one, and at 74% it is thick enough to
+     * read as the sheet the index is printed on while the page stays legible
+     * behind it. The masthead above is the lighter of the two, which is the
+     * order that keeps both readable.
+     */
+    background: color-mix(in srgb, var(--ink-900) 74%, transparent);
+    backdrop-filter: blur(28px) saturate(140%);
+    /* Light catching the leading edge of a real material. */
+    border-bottom: 1px solid rgb(233 236 238 / 0.1);
+    /* It comes from under the masthead, so that is what it scales from. */
+    transform-origin: top center;
+    /*
+     * The resting-hidden position, declared here rather than left to the
+     * timeline: until hydration runs there is no timeline, and an untransformed
+     * panel sits fully open across the top of the document. GSAP writes its
+     * transform inline from the first frame onwards, which outranks this.
+     */
+    transform: translateY(-100%);
+    /*
+     * ponytail: clips rather than scrolls if the index ever outgrows the
+     * viewport — four rows fit any phone in either orientation. Give the panel
+     * its own scroller if a fifth section is added.
+     */
+    overflow: hidden;
+    will-change: transform;
+  }
+
+  /* The grabber. Says "this is a thing you can pull" and nothing else. */
+  .sheet-grip {
+    width: 2.25rem;
+    height: 3px;
+    margin-inline: auto;
+    border-radius: 99px;
+    background: var(--fg-4);
   }
 
   /* ── Display scale ──────────────────────────────────────────────── */
@@ -402,6 +587,18 @@
  * `MotionProvider` animates from here to the resting state.
  */
 @layer base {
+  /*
+   * `forceMount` puts collapsed disclosure content in the server-rendered HTML,
+   * so without this the closed panels are fully open until hydration arrives to
+   * shut them. Once it has, GSAP writes `height` inline, which outranks this.
+   *
+   * This is also the no-JS resting state, and it is the honest one: the marker
+   * still reads as a closed `+`, and the summary above it stands on its own.
+   */
+  [data-slot="accordion-content"][data-state="closed"] {
+    height: 0;
+  }
+
   [data-hero-line] > *,
   [data-reveal="mask"] > * {
     transform: translateY(108%);
@@ -460,6 +657,28 @@
     text-wrap: balance;
   }
 
+  /*
+   * Grows a target to a comfortable size without moving it.
+   *
+   * Metadata on this site is set at 10–13px, which makes for accurate labels
+   * and inaccurate targets — the disclosure trigger is a 28px-tall thing to
+   * hit. The padding therefore lives on a pseudo-element, where it enlarges the
+   * hit area without asking the layout around it to be re-spaced to suit.
+   *
+   * Vertical only, and modestly: the horizontal neighbours here are separated
+   * by `gap-x`, and a target that reaches sideways into the next one turns a
+   * small target into a wrong one.
+   */
+  .hit {
+    position: relative;
+  }
+  .hit::before {
+    content: "";
+    position: absolute;
+    inset-block: -0.5rem;
+    inset-inline: -0.25rem;
+  }
+
   /* Hides content from AT while remaining focusable — used by skip link. */
   .sr-only-focusable:not(:focus):not(:focus-within) {
     position: absolute;
@@ -470,6 +689,81 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════ press */
+
+/*
+ * Feedback on the press, not on the release.
+ *
+ * This is the one latency that cannot be hidden, because the finger is still on
+ * the screen waiting for it — the moment lag appears here, directness "falls
+ * off a cliff" and no amount of easing elsewhere buys it back. So the press
+ * itself is instant (`transition-duration: 0ms` while `:active`) and only the
+ * release is allowed to ease, on the base rule.
+ *
+ * Inline type gets colour, never scale. These are text links set in a running
+ * document; a three-percent shrink on a word in a sentence reads as a rendering
+ * fault, not as a button being pushed. Boxed controls — the disclosure marker,
+ * the index button — opt into `.press-sink` and do shrink, because they have an
+ * edge for the shrink to be measured against.
+ *
+ * Unlayered, for the same reason the cursor rules below are: `:active` has to
+ * beat the `text-*` utility already on the element, and layer order settles
+ * that before specificity is consulted. Nothing here needs `!important`.
+ */
+a,
+button,
+summary,
+[role="button"] {
+  transition:
+    color 0.25s var(--ease-out),
+    transform 0.25s var(--ease-out);
+}
+
+a:active,
+button:active,
+summary:active,
+[role="button"]:active {
+  transition-duration: 0ms;
+}
+
+a:active,
+summary:active {
+  color: var(--signal);
+}
+
+.press-sink:active {
+  transform: scale(0.97);
+}
+
+/*
+ * The drawn underline is hover-only, which means a touch reader has never once
+ * seen the affordance that tells them a word is a link. On press it draws
+ * immediately, from the left, and the release animates it away.
+ */
+a.link-draw:active::after {
+  transform: scaleX(1);
+  transform-origin: left;
+  transition-duration: 0ms;
+}
+
+/*
+ * ── prefers-reduced-transparency ─────────────────────────────────────
+ * The material becomes a surface: blur off, background opaque. Nothing moves
+ * and nothing is lost — the chrome simply stops being see-through, and the
+ * scroll edge goes with it, since an opaque bar already has a hard edge.
+ */
+@media (prefers-reduced-transparency: reduce) {
+  .masthead[data-lifted],
+  .sheet-panel {
+    background: var(--ink-900);
+    backdrop-filter: none;
+  }
+
+  .masthead-edge {
+    display: none;
   }
 }
 

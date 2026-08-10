@@ -5,11 +5,18 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollSmoother } from "gsap/ScrollSmoother";
 import { SplitText } from "gsap/SplitText";
 import { ScrambleTextPlugin } from "gsap/ScrambleTextPlugin";
+import { Draggable } from "gsap/Draggable";
+import { InertiaPlugin } from "gsap/InertiaPlugin";
 import { useGSAP } from "@gsap/react";
 
 // Plugins are registered once, on the client only. GSAP's own SSR guards make
 // the imports safe during server render, but registration is skipped anyway so
 // nothing touches `document` before hydration.
+//
+// `Draggable` and `InertiaPlugin` come as a pair: Draggable does the tracking,
+// and it is InertiaPlugin that projects where a release was heading and carries
+// the finger's velocity into the tween that follows. Draggable's `inertia`
+// option is silently inert without it.
 if (typeof window !== "undefined") {
   gsap.registerPlugin(
     useGSAP,
@@ -17,6 +24,8 @@ if (typeof window !== "undefined") {
     ScrollSmoother,
     SplitText,
     ScrambleTextPlugin,
+    Draggable,
+    InertiaPlugin,
   );
 }
 
@@ -40,5 +49,7 @@ export {
   ScrollSmoother,
   SplitText,
   ScrambleTextPlugin,
+  Draggable,
+  InertiaPlugin,
   useGSAP,
 };

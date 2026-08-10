@@ -32,7 +32,7 @@ export function WorkEntry({ project }: { project: Project }) {
       {/* Signal marker: draws along the entry's top edge on hover. */}
       <span
         aria-hidden
-        className="absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-signal transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/entry:scale-x-100 group-focus-within/entry:scale-x-100"
+        className="absolute -top-px left-0 h-px w-full origin-left scale-x-0 bg-signal transition-transform duration-700 ease-[var(--ease-out)] group-hover/entry:scale-x-100 group-focus-within/entry:scale-x-100"
       />
 
       <div

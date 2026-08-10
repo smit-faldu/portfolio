@@ -42,6 +42,22 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       const q = gsap.utils.selector(scope);
       const mm = gsap.matchMedia();
 
+      /**
+       * Hands a layer back once its reveal has finished with it.
+       *
+       * The hidden states in `globals.css` carry `will-change`, because the
+       * promotion has to be in place *before* the first frame of a reveal to be
+       * worth anything. But every reveal on this page is `once: true`, and a
+       * hint that outlives its animation stops being a hint: it is eighty-odd
+       * compositor layers held for the life of the document, for motion that
+       * already happened.
+       *
+       * Writing `auto` inline is what releases it — the stylesheet's value is
+       * still there and would otherwise keep applying.
+       */
+      const settle = (targets: gsap.TweenTarget) => () =>
+        gsap.set(targets, { willChange: "auto" });
+
       // ── Reduced motion: no travel, no scrub. The content simply exists. ──
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set(
@@ -85,6 +101,9 @@ export function MotionProvider({ children }: { children: ReactNode }) {
               const intro = gsap.timeline({
                 defaults: { ease: EASE },
                 delay: 0.12,
+                // The split characters are GSAP's own elements and it manages
+                // their hints itself; these two are the ones declared in CSS.
+                onComplete: settle([...heroLines, ...heroItems]),
               });
 
               if (heroRules.length) {
@@ -150,6 +169,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
                 duration: 1.05,
                 ease: EASE,
                 stagger: 0.08,
+                onComplete: settle(lines),
                 scrollTrigger: { trigger: group, start: "top 88%", once: true },
               });
             },
@@ -169,6 +189,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
                 duration: 0.9,
                 ease: EASE,
                 delay: Number((el as HTMLElement).dataset.revealDelay ?? 0),
+                onComplete: settle(el),
                 scrollTrigger: { trigger: el, start: "top 92%", once: true },
               },
             );
@@ -185,6 +206,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
               duration: 0.75,
               ease: EASE,
               stagger: 0.045,
+              onComplete: settle(el.children),
               scrollTrigger: { trigger: el, start: "top 90%", once: true },
             },
           );

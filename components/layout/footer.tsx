@@ -22,9 +22,15 @@ export function Footer() {
             aria-label="Sections"
             className="col-span-full md:col-span-4 md:col-start-6"
           >
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            {/*
+              `gap-y-4` rather than `gap-y-2`: these are 10px labels carrying
+              `.hit`, whose enlarged target reaches half a line above and below.
+              At the tighter gap two wrapped rows would overlap, and a target
+              that overlaps its neighbour turns a small tap into a wrong one.
+            */}
+            <ul className="flex flex-wrap gap-x-6 gap-y-4">
               <li>
-                <a href="#index" className="link-draw t-meta-sm text-fg-3">
+                <a href="#index" className="link-draw hit t-meta-sm text-fg-3">
                   §00 Index
                 </a>
               </li>
@@ -32,7 +38,7 @@ export function Footer() {
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="link-draw t-meta-sm text-fg-3"
+                    className="link-draw hit t-meta-sm text-fg-3"
                   >
                     §{item.ordinal} {item.label}
                   </a>
