@@ -1,298 +1,139 @@
-/**
- * Typed view over `resume.json`.
- *
- * `resume.json` is the single editable source of truth — this module only
- * validates its shape and derives the things a human should never have to
- * maintain by hand: project numbering, capability letters, slugs, counts,
- * year ranges and the phone href.
- *
- * Nothing here holds content. Add a project, a skill group or a role to the
- * JSON and it appears on the site; no component needs to change.
- */
+// Single source of site content. Facts come from resume.txt; edit here when the resume changes.
 
-import resumeFile from "@/resume.json";
-
-/* ────────────────────────────────────────────────── the file schema ── */
-
-/**
- * Declared shape of `resume.json`.
- *
- * The import is cast to this rather than relying on TypeScript's structural
- * inference from the file's current contents. That matters: inference would
- * make every key that happens to be present today *required*, so adding a
- * project without a `repo` key would fail the build. Optional here means
- * optional in the file.
- */
-interface ResumeFile {
-  site: { url: string };
-  person: {
-    name: string;
-    role: string;
-    focus: string;
-    location: string;
-    locationShort: string;
-    timezone: string;
-    timezoneAbbr: string;
-    statement: string[];
-    intro: string;
-    currently: string;
-    summary: string;
-    discipline: string;
-    span: string;
-    ambition: string;
-    knowsAbout: string[];
-  };
-  contact: {
-    email: string;
-    phone: string;
-    note: string;
-    github: { handle: string; url: string };
-    linkedin: { handle: string; url: string };
-  };
-  sections: {
-    work: {
-      label: string;
-      title: string;
-      lede: string;
-      outro: string;
-      outroLink: string;
-    };
-    capabilities: {
-      label: string;
-      title: string;
-      lede: string;
-      practiceLabel: string;
-    };
-    trajectory: { label: string; title: string; lede: string };
-    contact: { label: string; title: string };
-  };
-  projects: {
-    title: string;
-    summary: string;
-    problem: string;
-    approach: string[];
-    discipline: string;
-    stack: string[];
-    deployment: string;
-    year: string;
-    featured?: boolean;
-    repo?: string;
-    demo?: string;
-  }[];
-  capabilities: { title: string; note: string; items: string[] }[];
-  practice: string[];
-  experience: {
-    period: string;
-    title: string;
-    organisation: string;
-    location: string;
-    detail: string[];
-  }[];
-  education: {
-    period: string;
-    title: string;
-    organisation: string;
-    location: string;
-    detail?: string[];
-  }[];
-}
-
-const resume = resumeFile as unknown as ResumeFile;
-
-/* ─────────────────────────────────────────────────────────── types ── */
-
-/** A run of text, optionally set in the editorial italic. */
-export interface TextPart {
-  text: string;
-  em?: boolean;
-}
-
-/** A title broken into typeset lines, each line a series of parts. */
-export type RichLines = readonly (readonly TextPart[])[];
-
-export type SectionId = "index" | "work" | "capabilities" | "trajectory" | "contact";
-
-export interface NavItem {
-  id: Exclude<SectionId, "index">;
-  ordinal: string;
-  label: string;
-}
-
-export interface Project {
-  slug: string;
-  ordinal: string;
-  title: string;
-  summary: string;
-  problem: string;
-  approach: readonly string[];
-  discipline: string;
-  stack: readonly string[];
-  deployment: string;
-  year: string;
-  featured: boolean;
-  /** Undefined when the JSON leaves it blank — the link is then not rendered. */
-  repo?: string;
-  demo?: string;
-}
-
-export interface CapabilityGroup {
-  ordinal: string;
-  title: string;
-  note: string;
-  items: readonly string[];
-}
-
-export interface TimelineEntry {
-  period: string;
-  title: string;
-  organisation: string;
-  location: string;
-  detail: readonly string[];
-}
-
-/* ───────────────────────────────────────────────────────── parsing ── */
-
-/**
- * Splits `*emphasised*` runs out of a string.
- * The capture group means odd indices are always the emphasised runs.
- */
-export function parseEmphasis(input: string): readonly TextPart[] {
-  return input
-    .split(/\*([^*]+)\*/g)
-    .map((text, index) => ({ text, em: index % 2 === 1 }))
-    .filter((part) => part.text.length > 0);
-}
-
-/** Splits on `|` into lines, then parses emphasis within each line. */
-export function parseRich(input: string): RichLines {
-  return input.split("|").map((line) => parseEmphasis(line));
-}
-
-/** Flattens rich lines back to plain text, for `alt`, `title` and sr-only copy. */
-export function toPlainText(lines: RichLines): string {
-  return lines.map((line) => line.map((part) => part.text).join("")).join(" ");
-}
-
-/* ───────────────────────────────────────────────────────── helpers ── */
-
-const pad = (value: number) => String(value).padStart(2, "0");
-
-/** 0 → A, 25 → Z, 26 → AA. Keeps lettering automatic past the alphabet. */
-function letterFor(index: number): string {
-  let ordinal = "";
-  let remaining = index;
-  do {
-    ordinal = String.fromCharCode(65 + (remaining % 26)) + ordinal;
-    remaining = Math.floor(remaining / 26) - 1;
-  } while (remaining >= 0);
-  return ordinal;
-}
-
-function slugify(value: string): string {
-  return value
-    .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-/** Treats blank strings in the JSON as "not provided". */
-const optional = (value: string | undefined) =>
-  value && value.trim().length > 0 ? value.trim() : undefined;
-
-/* ──────────────────────────────────────────────────────── identity ── */
-
-export const siteUrl = resume.site.url;
+export const siteUrl = "https://smitportfolio-three.vercel.app";
 
 export const person = {
-  ...resume.person,
-  /** Hero headline, pre-parsed into masked lines. */
-  statement: resume.person.statement.map(parseEmphasis) as RichLines,
-} as const;
-
-/** Plain transcript of the headline, for assistive technology and metadata. */
-export const plainStatement = toPlainText(person.statement);
+  name: "Smit Faldu",
+  role: "AI Engineer",
+  tags: ["Agentic AI", "Multi-Agent Systems", "RAG & GraphRAG"],
+  location: "Ahmedabad, Gujarat",
+  now: "AI Programming Intern at Mimic Productions",
+  quote: "Agents that reason in steps, retrieve what they know, and speak in real time.",
+  summary:
+    "AI Engineer focused on agentic AI and LLM applications. Builds stateful multi-agent workflows with LangChain and LangGraph, and RAG and GraphRAG pipelines with LlamaIndex and FAISS. Currently bringing AI conversation to 3D personas at Mimic Productions. Also builds real-time voice agents, full-stack interfaces with React and Next.js, and ships FastAPI services with Docker on GCP and Hugging Face Spaces.",
+};
 
 export const contact = {
-  ...resume.contact,
-  /** `tel:` hrefs must not contain spaces. */
-  phoneHref: resume.contact.phone.replace(/[^\d+]/g, ""),
-} as const;
+  email: "smitfaldu2006@gmail.com",
+  linkedin: "https://www.linkedin.com/in/smit-faldu-450b9a23a/",
+  github: "https://github.com/smit-faldu",
+};
 
-/* ──────────────────────────────────────────────────────── sections ── */
+export const skills = [
+  { group: "Agentic AI & LLMs", items: ["LangChain", "LangGraph", "AutoGen", "LlamaIndex", "Multi-agent orchestration", "Tool calling", "Structured output", "Guardrails", "LLM-as-a-judge", "Prompt engineering"] },
+  { group: "Retrieval", items: ["RAG", "GraphRAG", "Knowledge graphs", "FAISS", "sentence-transformers", "Query rewriting", "NetworkX"] },
+  { group: "Voice AI", items: ["LiveKit", "Pipecat", "WebRTC", "STT", "TTS", "Voice activity detection", "Turn detection"] },
+  { group: "Models & Local LLMs", items: ["Gemini", "Ollama", "Hugging Face Transformers", "PyTorch", "TensorFlow", "Scikit-learn"] },
+  { group: "Languages & Backend", items: ["Python", "JavaScript", "SQL", "FastAPI", "WebSockets", "MongoDB", "SQLite", "Pandas", "NumPy", "Playwright"] },
+  { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Streamlit"] },
+  { group: "Deployment", items: ["Docker", "GCP Cloud Run", "Hugging Face Spaces", "CI/CD"] },
+];
 
-const rawSections = resume.sections;
-
-export const sections = {
-  work: {
-    ...rawSections.work,
-    titleLines: parseRich(rawSections.work.title),
+export const experience = [
+  {
+    company: "Mimic Productions",
+    role: "AI Programming Intern",
+    period: "Jul 2026 – Present",
+    place: "",
+    points: [
+      "Implementing AI conversation for the company's existing 3D personas, so the characters can hold natural, context-aware dialogue.",
+      "Designing the LangGraph workflow and building LangChain agents that drive the persona's conversation logic, with a RAG pipeline to ground answers in persona and company knowledge.",
+      "Managing the company's internal AI features and helping internal teams integrate AI into their day-to-day work.",
+      "Researching new AI models, frameworks and techniques, and turning the findings into improvements for the persona and internal tools.",
+    ],
   },
-  capabilities: {
-    ...rawSections.capabilities,
-    titleLines: parseRich(rawSections.capabilities.title),
+  {
+    company: "VertxAI",
+    role: "AI/ML Intern",
+    period: "Mar 2025 – Aug 2025",
+    place: "Remote, India",
+    points: [
+      "Developed Generative AI and agentic pipelines focused on LLM integration and retrieval-augmented generation (RAG).",
+      "Designed LangChain and LangGraph workflows enabling multi-agent reasoning and task automation.",
+      "Built and deployed FastAPI backend services for AI-powered applications.",
+      "Optimized FAISS vector retrieval and embedding pipelines to improve accuracy and latency in production workloads.",
+      "Deployed AI services on GCP (Cloud Run) with Docker alongside senior engineers, following CI/CD practices.",
+    ],
   },
-  trajectory: {
-    ...rawSections.trajectory,
-    titleLines: parseRich(rawSections.trajectory.title),
+];
+
+export const education = [
+  { school: "SAL Institute of Technology & Engineering Research", degree: "B.Tech in Computer Engineering", period: "May 2024 – Present", place: "Ahmedabad, Gujarat" },
+  { school: "Government Polytechnic, Ahmedabad", degree: "Diploma in Computer Engineering", period: "Aug 2021 – May 2024", place: "Ahmedabad, Gujarat" },
+];
+
+export const projects = [
+  {
+    slug: "clouddash",
+    repo: "https://github.com/smit-faldu/cloudedash",
+    blurb: "Four LangGraph agents triage, answer, bill and escalate B2B support, with cited RAG answers and two-tier guardrails.",
+    facts: ["4 agents","FAISS RAG + citations","LLM-as-a-judge"],
+    title: "CloudDash",
+    kind: "Multi-Agent Customer Support System",
+    points: [
+      "Stateful LangGraph system of four agents (triage, technical, billing, escalation) for a B2B SaaS platform; triage classifies intent with Gemini structured output and routes low-confidence queries to escalation.",
+      "Technical agent runs context-aware RAG with query rewriting over FAISS and cites source article IDs in every answer.",
+      "Billing agent uses ReAct tool calls with parameterized SQL on SQLite; refunds hand off to a human.",
+      "Two-tier guardrails: input filters for prompt injection, PII and SQL injection, plus output checks backed by an LLM-as-a-judge.",
+    ],
+    stack: ["Python", "LangChain", "LangGraph", "Gemini", "FAISS", "SQLite", "FastAPI", "Docker", "Hugging Face Spaces"],
   },
-  contact: {
-    ...rawSections.contact,
-    titleLines: parseRich(rawSections.contact.title),
+  {
+    slug: "graphrag",
+    repo: "https://github.com/smit-faldu/AI-Article-GraphRAG",
+    blurb: "Multi-hop retrieval over a weighted Wikipedia knowledge graph, answering the questions plain RAG misses.",
+    facts: ["535 articles","4,471 chunks","~60K links"],
+    title: "AI-Article GraphRAG",
+    kind: "Knowledge-graph retrieval",
+    points: [
+      "Scraped 535 AI-related Wikipedia articles into a knowledge graph of 4,471 chunks and ~60K weighted links, with PageRank importance and Louvain topic communities.",
+      "Edge weights (1–4) from hyperlinks and real prose mentions, so retrieval follows strong relationships.",
+      "Custom LlamaIndex GraphRAG retriever: vector seeds, multi-hop expansion over strong edges, token-budgeted breadth-first ranking.",
+      "Cited Gemini answers showing the graph path to each source; FastAPI API, interactive graph explorer and a RAG-vs-GraphRAG CLI.",
+    ],
+    stack: ["Python", "LlamaIndex", "Gemini", "sentence-transformers", "NetworkX", "FastAPI", "D3.js", "Tailwind CSS"],
   },
-} as const;
-
-/** Numbered §01…§04 in the order the sections appear on the page. */
-export const navItems: readonly NavItem[] = (
-  ["work", "capabilities", "trajectory", "contact"] as const
-).map((id, index) => ({
-  id,
-  ordinal: pad(index + 1),
-  label: sections[id].label,
-}));
-
-/* ──────────────────────────────────────────────────────── projects ── */
-
-export const projects: readonly Project[] = resume.projects.map(
-  (project, index) => ({
-    slug: slugify(project.title),
-    ordinal: pad(index + 1),
-    title: project.title,
-    summary: project.summary,
-    problem: project.problem,
-    approach: project.approach,
-    discipline: project.discipline,
-    stack: project.stack,
-    deployment: project.deployment,
-    year: project.year,
-    featured: project.featured === true,
-    repo: optional(project.repo),
-    demo: optional(project.demo),
-  }),
-);
-
-/** e.g. "2025" or "2023 — 2025", derived from whatever years are present. */
-export const projectYears = (() => {
-  const years = [...new Set(projects.map((p) => p.year))].sort();
-  if (years.length === 0) return "";
-  return years.length === 1 ? years[0] : `${years[0]} — ${years[years.length - 1]}`;
-})();
-
-/* ───────────────────────────────────────────────────── capabilities ── */
-
-export const capabilities: readonly CapabilityGroup[] = resume.capabilities.map(
-  (group, index) => ({ ordinal: letterFor(index), ...group }),
-);
-
-export const practice: readonly string[] = resume.practice;
-
-/* ─────────────────────────────────────────────────────── trajectory ── */
-
-export const experience: readonly TimelineEntry[] = resume.experience;
-
-export const education: readonly TimelineEntry[] = resume.education.map(
-  (entry) => ({ ...entry, detail: entry.detail ?? [] }),
-);
-
-
+  {
+    slug: "voice",
+    repo: "https://github.com/smit-faldu/livekit-voice-agent",
+    blurb: "A fully local voice assistant: audio stays on the CPU and only transcribed text reaches the LLM.",
+    facts: ["Silero VAD","faster-whisper","Piper TTS"],
+    title: "Local Voice Assistant",
+    kind: "LiveKit Agents",
+    points: [
+      "Browser voice assistant on a self-hosted LiveKit server over WebRTC; audio processed locally on CPU, only transcribed text reaches the LLM.",
+      "Real-time pipeline: Silero VAD → turn detector → faster-whisper STT → LangGraph + Gemini with tools → Piper TTS, with custom LiveKit STT and TTS plugins.",
+      "Lower latency via preemptive generation and tuned endpointing; per-turn latency logs and a word-error-rate STT comparison tool.",
+      "React (Vite) client and a FastAPI token API with access-key authentication.",
+    ],
+    stack: ["Python", "LiveKit Agents", "WebRTC", "faster-whisper", "Piper", "Silero VAD", "LangGraph", "Gemini", "React", "FastAPI"],
+  },
+  {
+    slug: "mock-pitch",
+    repo: "https://github.com/smit-faldu/Ai_Mock_Pitching",
+    blurb: "Rehearse a pitch against an AI investor that questions, evaluates and adapts in real time.",
+    facts: ["Whisper","ElevenLabs","WebSockets"],
+    title: "AI Mock Pitch",
+    kind: "Voice agent",
+    points: [
+      "Voice agent that simulates investor Q&A so founders can rehearse, with Whisper STT and ElevenLabs TTS.",
+      "LangChain + LangGraph workflows for context-aware questioning, answer evaluation and adaptive flow.",
+      "Audio streamed over FastAPI WebSockets, sessions in MongoDB for feedback analytics, deployed on GCP Cloud Run with Docker.",
+    ],
+    stack: ["Python", "FastAPI", "WebSockets", "LangChain", "LangGraph", "Whisper", "ElevenLabs", "MongoDB", "Docker", "GCP"],
+  },
+  {
+    slug: "arxiv",
+    repo: "https://github.com/smit-faldu/ArXiv_Research_AI",
+    blurb: "AutoGen agents that retrieve, summarize and answer questions on ArXiv papers.",
+    facts: ["AutoGen","Streamlit","HF Spaces"],
+    title: "ArXiv Research Agent",
+    kind: "Multi-agent research assistant",
+    points: [
+      "AutoGen multi-agent assistant that retrieves, summarizes and answers questions on ArXiv papers.",
+      "Specialized retrieval and summarization agents collaborate on concise, structured answers.",
+      "Streamlit interface with JSON and Markdown export; Docker on Hugging Face Spaces.",
+    ],
+    stack: ["Python", "AutoGen", "Hugging Face Transformers", "Streamlit", "Docker", "Hugging Face Spaces"],
+  },
+];

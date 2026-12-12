@@ -1,69 +1,62 @@
-Smit Faldu
-Ahmedabad, Gujarat
-+91-8140950661 smitfaldu2006@gmail.com smit-faldu smit-faldu
-Summary
- AI/ML Engineer specializing in Generative AI, LLMs, and Agentic AI systems with expertise in building multi-agent
-frameworks, RAG pipelines, and autonomous workflows. Skilled in Python, LangChain, LangGraph, AutoGen, and
-FastAPI, with experience deploying scalable AI solutions on cloud platforms. Passionate about advancing nextgeneration intelligent systems that combine reasoning, retrieval, and human-AI collaboration.
-Tech Stack
-Area of Interest: Generative AI, Agentic AI Systems, Large Language Models (LLMs), Retrieval-Augmented Generation
-(RAG), Multi-Agent Architectures, Natural Language Processing (NLP), Conversational AI, AI Infrastructure &
-Deployment
-Programming Languages: Python, JavaScript, SQL
-Libraries & Frameworks: LangChain, LangGraph, AutoGen, TensorFlow, PyTorch, Hugging Face Transformers, FAISS,
-Scikit-learn, Pandas, NumPy, FastAPI, Playwright, Streamlit, React (basic), Tailwind CSS
-Soft Skills: Problem-Solving, Research & Experimentation, Collaboration, Adaptability, Rapid Prototyping, Critical Thinking
-Experience
-VertxAI Mar 2025 – Aug 2025
-AI/ML Intern Remote, India
-• Contributed to the development of Generative AI and Agentic AI pipelines, focusing on large language model (LLM) integration and
-retrieval-augmented generation (RAG).
-• Designed and implemented LangChain- and LangGraph-based workflows to enable multi-agent reasoning and task automation.
-• Built and deployed FastAPI-based backend services for AI-powered applications, ensuring scalability and high performance.
-• Optimized vector database retrieval (FAISS) and embeddings pipelines to improve accuracy and latency in production workloads.
-• Collaborated with senior engineers to deploy AI systems on GCP (Cloud Run, Docker) and integrate CI/CD best practices for faster
-experimentation.
-Education
-Sal institute of tech & Engg research Ahmedabad Ahmedabad, Gujarat
-Pursuing B.Tech in computer engineering May 2024 – present
-Government Polytechnic, Ahmedabad Ahmedabad, Gujarat
-Completed Diploma in computer engineering Aug 2021 – May 2024
- Projects
-1) AI-powered Mock Pitch Voice Agent
-• Built an AI-driven voice agent to simulate startup pitch Q&A sessions, helping founders practice and refine investor
-communication.
-• Integrated speech-to-text (Whisper) and text-to-speech (elevenlabs TTS) for real-time interactive conversations.
-• Designed LangChain + LangGraph-based agentic workflows for context-aware questioning, evaluation, and adaptive
-conversation flow.
-• Developed a FastAPI backend with WebSocket streaming, ensuring low-latency interactive voice experiences.
-• Stored and analyzed conversation data in MongoDB, enabling performance tracking and feedback insights for
-continuous improvement.
-• Deployed on GCP (Cloud Run + Docker) with scalable architecture and modular design for easy feature expansion.
- Tech Stack: Python, FastAPI, LangChain, LangGraph, WebSockets, Whisper, elevenlabs TTS, MongoDB, Docker, GCP
-2) Founder–Investor Matching AI System
-• Designed an AI-powered matching engine that connects startup founders with suitable investors using semantic search
-and vector embeddings.
-• Implemented LangChain + LangGraph pipelines to handle query understanding, ranking logic, and multi-agent reasoning
-for better match quality.
-• Used FAISS vector database to retrieve the top 100 best matches for each founder profile based on contextual
-embeddings.
-• Developed a FastAPI backend with WebSocket streaming, ensuring low-latency interactive voice experiences.
-• Stored and managed match results in MongoDB, enabling efficient tracking, filtering, and analytics on investor–founder
-interactions.
-• Containerized with Docker and deployed on GCP (Cloud Run) for scalable, production-ready usage.
- Tech Stack: Python, LangChain, LangGraph, FAISS, MongoDB, Docker, GCP
-3) ArXiv Research Agent
-• Built an AI-powered multi-agent research assistant using AutoGen, capable of retrieving, summarizing, and answering
-questions on ArXiv papers.
-• Designed a multi-agent architecture where specialized agents handled retrieval and summarization collaboratively.
-• Leveraged LLMs for paper understanding and concise, user-friendly outputs.
-• Developed an interactive Streamlit interface, enabling seamless research exploration and structured outputs
-(JSON/Markdown).
-• Containerized with Docker and deployed on Hugging Face Spaces for public accessibility and reproducibility.
- Tech Stack: Python, AutoGen, Hugging Face Transformers, Streamlit, Docker, Hugging Face Spaces
- 4) DataAnalyzerAI
-• Built an AutoGen-based multi-agent system that lets users upload CSV/JSON data and query it in natural language.
-• Implemented agents that generate, execute, and return Python code to produce analysis and graph visualizations
-automatically.
-• Delivered an end-to-end data exploration tool with reproducible results using Dockerized deployment
- Tech Stack: Python, AutoGen, LLM, Streamlit, Docker, Hugging Face Spaces
+SMIT FALDU
+AI Engineer  ·  Agentic AI  ·  Multi-Agent Systems  ·  RAG & GraphRAG
+Ahmedabad, Gujarat  |  +91-8140950661  |  smitfaldu2006@gmail.com  |  linkedin.com/in/smit-faldu-450b9a23a  |  github.com/smit-faldu
+SUMMARY
+AI Engineer focused on agentic AI and LLM applications. Builds stateful multi-agent workflows with LangChain and LangGraph, and RAG and GraphRAG pipelines with LlamaIndex and FAISS. Currently bringing AI conversation to 3D personas at Mimic Productions. Also builds real-time voice agents, full-stack interfaces with React and Next.js, and ships FastAPI services with Docker on GCP and Hugging Face Spaces.
+TECHNICAL SKILLS
+Agentic AI & LLMs: LangChain, LangGraph, AutoGen, LlamaIndex, multi-agent orchestration, tool calling, structured output, guardrails, LLM-as-a-judge, prompt engineering
+Retrieval: RAG, GraphRAG, knowledge graphs, FAISS, sentence-transformers embeddings, query rewriting, NetworkX (PageRank, community detection)
+Voice AI: LiveKit, Pipecat, WebRTC, Speech-to-Text (STT), Text-to-Speech (TTS), voice activity detection, turn detection
+Models & Local LLMs: Google Gemini, Ollama, Hugging Face Transformers, PyTorch, TensorFlow, Scikit-learn
+Languages & Backend: Python, JavaScript, SQL, FastAPI, WebSockets, MongoDB, SQLite, Pandas, NumPy, Playwright
+Frontend: React, Next.js, Tailwind CSS, Streamlit
+Deployment: Docker, GCP (Cloud Run), Hugging Face Spaces, CI/CD
+EXPERIENCE
+Mimic Productions	Jul 2026 – Present
+AI Programming Intern	
+•	Implementing AI conversation for the company's existing 3D personas, so the characters can hold natural, context-aware dialogue.
+•	Designing the LangGraph workflow and building LangChain agents that drive the persona's conversation logic, with a RAG pipeline to ground answers in persona and company knowledge.
+•	Managing the company's internal AI features and helping internal teams integrate AI into their day-to-day work.
+•	Researching new AI models, frameworks and techniques, and turning the findings into improvements for the persona and internal tools.
+VertxAI	Mar 2025 – Aug 2025
+AI/ML Intern	Remote, India
+•	Developed Generative AI and agentic pipelines focused on LLM integration and retrieval-augmented generation (RAG).
+•	Designed LangChain and LangGraph workflows enabling multi-agent reasoning and task automation.
+•	Built and deployed FastAPI backend services for AI-powered applications.
+•	Optimized FAISS vector retrieval and embedding pipelines to improve accuracy and latency in production workloads.
+•	Deployed AI services on GCP (Cloud Run) with Docker alongside senior engineers, following CI/CD practices.
+EDUCATION
+SAL Institute of Technology & Engineering Research	May 2024 – Present
+B.Tech in Computer Engineering	Ahmedabad, Gujarat
+Government Polytechnic, Ahmedabad	Aug 2021 – May 2024
+Diploma in Computer Engineering	Ahmedabad, Gujarat
+
+ PROJECTS
+CloudDash – Multi-Agent Customer Support System	GitHub
+•	Built a stateful LangGraph system of four agents (triage, technical, billing, escalation) for a B2B SaaS platform; the triage agent classifies intent and extracts entities with Gemini structured output, routing low-confidence queries to escalation.
+•	Technical agent runs a context-aware RAG pipeline with query rewriting over a FAISS knowledge base and cites source article IDs in every answer.
+•	Billing agent uses ReAct tool calls with parameterized SQL on SQLite to look up accounts and process plan upgrades; refund requests hand off to a human.
+•	Added two-tier guardrails: rule-based input filters for prompt injection, PII and SQL injection, and output checks that validate prices and citations, backed by an LLM-as-a-judge.
+Tech: Python, LangChain, LangGraph, Gemini, FAISS, SQLite, FastAPI, Docker, Hugging Face Spaces
+AI-Article GraphRAG	GitHub
+•	Scraped 535 AI-related Wikipedia articles and built a knowledge graph of 4,471 chunks and ~60K weighted links, with PageRank importance and Louvain topic communities.
+•	Designed edge weights (1–4) from hyperlinks and real prose mentions so retrieval follows strong relationships instead of navigation boxes.
+•	Wrote a custom LlamaIndex GraphRAG retriever: vector search for seed pages, multi-hop expansion over strong edges, then token-budgeted breadth-first ranking, answering multi-hop questions that plain RAG misses.
+•	Generated cited answers with Gemini, each source showing the graph path that reached it; served via a FastAPI REST API, an interactive graph explorer and a CLI that compares RAG against GraphRAG.
+Tech: Python, LlamaIndex, Gemini, sentence-transformers, NetworkX, FastAPI, D3.js, Tailwind CSS
+Local Voice Assistant – LiveKit Agents	GitHub
+•	Built a browser-based voice assistant on LiveKit Agents with a self-hosted LiveKit server over WebRTC; all audio is processed locally on CPU and only transcribed text reaches the LLM.
+•	Assembled a real-time pipeline: Silero VAD → turn detector → STT (OpenAI Whisper via faster-whisper) → LangGraph + Gemini with tools → Piper TTS, writing custom LiveKit STT and TTS plugins.
+•	Reduced response latency with preemptive generation and tuned endpointing; added per-turn latency logs and a tool that compares STT models by word error rate on recorded speech.
+•	Built a React (Vite) web client and a FastAPI token API with access-key authentication for secure room access.
+Tech: Python, LiveKit Agents, WebRTC, faster-whisper, Piper, Silero VAD, LangGraph, Gemini, React, FastAPI
+AI Mock Pitch Voice Agent	
+•	Built a voice agent that simulates investor Q&A so startup founders can rehearse their pitch, using Whisper STT and ElevenLabs TTS for real-time conversation.
+•	Designed LangChain + LangGraph workflows for context-aware questioning, answer evaluation and adaptive conversation flow.
+•	Streamed audio over FastAPI WebSockets for low latency, stored sessions in MongoDB for feedback analytics, and deployed on GCP Cloud Run with Docker.
+Tech: Python, FastAPI, WebSockets, LangChain, LangGraph, Whisper, ElevenLabs, MongoDB, Docker, GCP
+ArXiv Research Agent	
+•	Built a multi-agent research assistant with AutoGen that retrieves, summarizes and answers questions on ArXiv papers.
+•	Split the work across specialized agents for paper retrieval and summarization that collaborate to produce concise, structured answers.
+•	Delivered results through an interactive Streamlit interface with JSON and Markdown export; containerized with Docker and deployed on Hugging Face Spaces.
+Tech: Python, AutoGen, Hugging Face Transformers, Streamlit, Docker, Hugging Face Spaces
