@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smit Faldu — Portfolio
 
-## Getting Started
+Personal site of Smit Faldu, AI Engineer (agentic AI, multi-agent systems, RAG/GraphRAG,
+real-time voice agents).
 
-First, run the development server:
+Live: https://smitportfolio-three.vercel.app
+
+## Concept: "Signal → System"
+
+One page, six sections, each with its own design direction, accent colour and cursor
+interaction, tied together by one type pair and a 12-column grid.
+
+| # | Section | Direction | Cursor / motion |
+|---|---------|-----------|-----------------|
+| 01 | Hero | Kinetic variable type on a grainy samurai-palette field | Name letters thin near the cursor; marble head smears with pointer speed (desktop) |
+| 02 | About | Editorial spread | Loupe recolours the pull-quote |
+| 03 | Experience | Swiss grid table | Cursor reveals the 12 column guides |
+| 04 | Projects | Bento grid | Five live SVG visuals react to the pointer |
+| 05 | Skills | Logo orbit | Hover a planet to stop its ring and see where it was used |
+| 06 | Contact | Aurora glow | Light follows the cursor and tints the big type |
+
+All motion has a `prefers-reduced-motion` fallback.
+
+## Stack
+
+Next.js 16 (App Router) · React 19 · Tailwind CSS 4 · GSAP 3 + ScrollTrigger ·
+`next/font` (Bricolage Grotesque, Geist Mono) · `simple-icons` for tool logos.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Content lives in `content/site.ts`; sections in `components/sections/`.
+Pushes to `main` deploy to Vercel.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Credits
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hero figure: *Marble head of a youth*, ca. 41–54 CE, The Metropolitan Museum of Art,
+Open Access (CC0). Tool logos: Simple Icons (CC0).

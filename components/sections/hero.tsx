@@ -13,7 +13,7 @@ gsap.registerPlugin(useGSAP);
 // Background: samurai-poster palette (cream haze, sage teal, gold, poppy red) blurred into
 // a mesh; poppy/orange rings ripple out from under the name like a broadcast signal; film
 // grain + halftone dots on top. Haze blobs lean gently toward the pointer.
-// Figure: a Roman marble head (The Met, CC0) blended into the field by luminosity, with a
+// Figure (md+ only; hidden on phones): a Roman marble head (The Met, CC0) blended into the field by luminosity, with a
 // horizontal motion-smear trail; moving the cursor faster smears it harder.
 // The name "streams in" like LLM tokens: each letter resolves from thin/narrow
 // to heavy/wide on the variable font axes, then reacts to the pointer.
@@ -163,7 +163,7 @@ export function Hero() {
           className="absolute -bottom-[60vw] left-1/2 size-[150vw] -translate-x-1/2 rounded-full opacity-95 blur-[7px] [background:repeating-radial-gradient(circle,var(--color-poppy)_0_3vw,#f2742b_4.6vw,#f6c56f_6vw,#f2742b_7.2vw,var(--color-poppy)_8.6vw)] [mask-image:radial-gradient(circle,#000_34%,transparent_66%)] md:-bottom-[72vw] md:size-[125vw]"
         />
         {/* Figure: marble head, tinted by the field behind it, smear trail to the left */}
-        <div className="absolute top-[7%] right-[4%] aspect-[836/991] h-[21svh] md:top-auto md:right-auto md:bottom-[17%] md:left-[19%] md:h-[60svh]">
+        <div className="absolute bottom-[17%] left-[19%] hidden aspect-[836/991] h-[60svh] md:block">
           {[3, 2, 1].map((n) => (
             <div
               key={n}
@@ -175,7 +175,7 @@ export function Hero() {
             </div>
           ))}
           <div className="absolute inset-0 mix-blend-luminosity [mask-image:linear-gradient(to_bottom,#000_80%,transparent)]">
-            <Image src="/marble-head.webp" alt="" fill priority sizes="40vw" className="object-contain contrast-[1.15]" />
+            <Image src="/marble-head.webp" alt="" fill sizes="40vw" className="object-contain contrast-[1.15]" />
           </div>
           <span className="label absolute -top-6 left-0 hidden text-[10px] text-ink/60 md:block">
             Fig. 01 — Marble head of a youth, ca. 41–54 CE · The Met (CC0)
